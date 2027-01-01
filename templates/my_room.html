@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m %}
+{% block content %}
+<section class="card">
+	<h2>My room and what I want</h2>
+	<form method="post" class="grid">
+		{% include '_csrf.html' %}
+		<h3 class="full">The room I have now</h3>
+		<div><label>Hostel</label>{{ m.select('hostel', hostels, form.get('hostel'), blank='Choose...', required=True) }}</div>
+		<div><label>Block</label>{{ m.select('block', blocks, form.get('block'), blank='Choose...', required=True) }}</div>
+		<div><label>Room number</label><input name="room_number" value="{{ form.get('room_number') or '' }}" required maxlength="10" placeholder="e.g. 234" /></div>
+		<div><label>Room type</label>{{ m.select('room_type', room_types, form.get('room_type'), blank='Choose...', required=True) }}</div>
+
+		<hr class="full" />
+		<h3 class="full">The room I want <span class="muted">(fill at least one; leave the rest as "Any")</span></h3>
+		<div><label>Hostel</label>{{ m.select('want_hostel', hostels, form.get('want_hostel'), blank='Any') }}</div>
+		<div><label>Block</label>{{ m.select('want_block', blocks, form.get('want_block'), blank='Any') }}</div>
+		<div><label>Room number</label><input name="want_room_number" value="{{ form.get('want_room_number') or '' }}" maxlength="10" placeholder="Any" /></div>
+		<div><label>Room type</label>{{ m.select('want_room_type', room_types, form.get('want_room_type'), blank='Any') }}</div>
+
+		<div class="full"><button type="submit" class="button">Save room</button>
+			<a class="button secondary" href="{{ url_for('dashboard') }}">Cancel</a></div>
+	</form>
+</section>
+{% endblock %}

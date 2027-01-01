@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+	<h2>Students looking to swap</h2>
+	<p class="muted">This is everyone who is active. Only <a href="{{ url_for('dashboard') }}">mutual matches on your dashboard</a> can be requested.</p>
+	{% if rows %}
+	<div class="scroll"><table class="table">
+		<thead><tr><th>Student</th><th>Has</th><th>Wants</th></tr></thead>
+		<tbody>
+		{% for s in rows %}
+			<tr><td>{{ s.name }}</td><td>{{ s|room }}</td><td>{{ s|wants }}</td></tr>
+		{% endfor %}
+		</tbody>
+	</table></div>
+	{% else %}
+		<p>Nobody else is looking yet. Check back soon.</p>
+	{% endif %}
+</section>
+{% endblock %}

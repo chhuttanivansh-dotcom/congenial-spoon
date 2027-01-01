@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+	<h2>Phone login</h2>
+	<p class="muted">Add or update the phone number used for demo OTP login.</p>
+	<form method="post" action="{{ url_for('update_phone') }}" class="grid">
+		{% include '_csrf.html' %}
+		<div>
+			<label for="account-phone">Phone number</label>
+			<div class="phone-field"><span class="phone-prefix" aria-hidden="true">+91</span><input id="account-phone" type="tel" name="phone" value="{{ (current_user.phone or '')[3:] if (current_user.phone or '').startswith('+91') else (current_user.phone or '') }}" required placeholder="98765 43210" autocomplete="tel" maxlength="15" inputmode="numeric" /></div>
+		</div>
+		<div><button type="submit" class="button">Save phone number</button></div>
+	</form>
+</section>
+
+<section class="card gap">
+	<h2>Account security</h2>
+	<div class="grid">
+		<form method="post" action="{{ url_for('update_email') }}" class="stack">
+			{% include '_csrf.html' %}
+			<div><label for="account-email">Email address</label><input id="account-email" type="email" name="email" value="{{ current_user.email }}" required autocomplete="email" /></div>
+			<div><label for="email-password">Current password</label><input id="email-password" type="password" name="password" required autocomplete="current-password" /></div>
+			<div><button type="submit" class="button secondary">Update email</button></div>
+			<p class="muted">Email status: {{ 'Verified' if current_user.email_verified else 'Not verified' }}</p>
+		</form>
+		<form method="post" action="{{ url_for('update_password') }}" class="stack">
+			{% include '_csrf.html' %}
+			<div><label for="current-password">Current password</label><input id="current-password" type="password" name="current_password" required autocomplete="current-password" /></div>
+			<div><label for="new-password">New password</label><input id="new-password" type="password" name="new_password" required minlength="8" autocomplete="new-password" /></div>
+			<div><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" name="confirm_password" required minlength="8" autocomplete="new-password" /></div>
+			<div><button type="submit" class="button secondary">Change password</button></div>
+		</form>
+	</div>
+</section>
+
+<section class="card gap">
+	<h2>My room</h2>
+	{% if listing %}
+		<p><strong>Have:</strong> {{ listing|room }}<br />
+		   <strong>Want:</strong> {{ listing|wants }}<br />
+		   <span class="badge {{ listing.status }}">{{ {'active':'Looking for a swap','locked':'Swap waiting for admin','swapped':'Swapped','withdrawn':'Not looking'}[listing.status] }}</span></p>
+		<div class="cta">
+			{% if listing.status != 'locked' %}<a class="button" href="{{ url_for('my_room') }}">Edit room</a>{% endif %}
+			{% if listing.status == 'active' %}
+				<form method="post" action="{{ url_for('withdraw') }}" onsubmit="return confirm('Stop looking for a swap?');">
+					{% include '_csrf.html' %}<button class="button secondary" type="submit">Stop looking</button></form>
+			{% endif %}
+		</div>
+	{% else %}
+		<p>You have not told us about your room yet.</p>
+		<p><a class="button" href="{{ url_for('my_room') }}">Add my room</a></p>
+	{% endif %}
+</section>
+
+{% if listing and listing.status == 'active' %}
+<section class="card gap">
+	<h2>Mutual matches</h2>
+	{% if matches %}
+	<div class="scroll"><table class="table">
+		<thead><tr><th>Student</th><th>Their room</th><th>They want</th><th></th></tr></thead>
+		<tbody>
+		{% for s in matches %}
+			<tr>
+				<td>{{ s.name }}</td><td>{{ s|room }}</td><td>{{ s|wants }}</td>
+				<td>
+					{% if s.user_id in busy %}<span class="muted">Request open</span>
+					{% else %}
+					<form method="post" action="{{ url_for('send_request') }}">
+						{% include '_csrf.html' %}<input type="hidden" name="target_id" value="{{ s.user_id }}" />
+						<button type="submit" class="button small">Send request</button></form>
+					{% endif %}
+				</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table></div>
+	{% else %}
+		<p>No mutual match yet. A match needs someone whose room is what you want <em>and</em> who wants your room. Check back later or loosen what you want.</p>
+	{% endif %}
+</section>
+{% endif %}
+
+<section class="card gap">
+	<h2>My requests</h2>
+	{% if requests %}
+	<div class="scroll"><table class="table">
+		<thead><tr><th>With</th><th>Rooms</th><th>Status</th><th></th></tr></thead>
+		<tbody>
+		{% for r in requests %}
+			{% set mine = r.requester_id == current_user.id %}
+			<tr>
+				<td>{{ r.target_name if mine else r.requester_name }}
+					{% if r.status in ('pending_admin', 'approved') %}<br /><small>{{ r.target_email if mine else r.requester_email }}</small>{% endif %}
+					<br /><small class="muted">{{ 'You asked' if mine else 'They asked you' }}</small></td>
+				<td>Yours: {{ (r.requester_room if mine else r.target_room)|room }}<br />
+					Theirs: {{ (r.target_room if mine else r.requester_room)|room }}</td>
+				<td><span class="badge {{ r.status }}">{{ status_labels[r.status] }}</span>
+					{% if r.admin_note %}<br /><small>Admin: {{ r.admin_note }}</small>{% endif %}</td>
+				<td class="actions">
+					{% if r.status == 'pending_peer' and not mine %}
+						<form method="post" action="{{ url_for('respond_request', rid=r.id) }}">{% include '_csrf.html' %}
+							<input type="hidden" name="action" value="accept" /><button class="button small">Accept</button></form>
+						<form method="post" action="{{ url_for('respond_request', rid=r.id) }}">{% include '_csrf.html' %}
+							<input type="hidden" name="action" value="reject" /><button class="button small secondary">Decline</button></form>
+					{% elif r.status == 'pending_peer' or r.status == 'pending_admin' %}
+						<form method="post" action="{{ url_for('cancel_request', rid=r.id) }}" onsubmit="return confirm('Cancel this request?');">{% include '_csrf.html' %}
+							<button class="button small secondary">Cancel</button></form>
+					{% endif %}
+				</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table></div>
+	{% else %}
+		<p>No requests yet.</p>
+	{% endif %}
+</section>
+{% endblock %}

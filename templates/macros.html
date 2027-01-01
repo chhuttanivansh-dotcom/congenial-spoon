@@ -1,0 +1,6 @@
+{% macro select(name, options, current, blank=None, required=False) %}
+<select name="{{ name }}" {{ 'required' if required }}>
+	{% if blank %}<option value="">{{ blank }}</option>{% endif %}
+	{% for o in options %}<option value="{{ o }}" {{ 'selected' if o == current }}>{{ o }}</option>{% endfor %}
+</select>
+{% endmacro %}

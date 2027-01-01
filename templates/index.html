@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card home-intro">
+	<p class="eyebrow">GHS Hostel Community</p>
+	<h1>GHS Hostel Room Exchange</h1>
+	<h2>Swap your hostel room with someone who wants yours</h2>
+	<p>Post the room you have and the room you want. We show only students whose wish fits your room and whose room fits your wish. When both of you agree, the hostel admin approves and the rooms are exchanged.</p>
+	<div class="stats">
+		<div class="stat"><span class="num">{{ stats['active_count'] or 0 }}</span><span>Looking to swap</span></div>
+		<div class="stat"><span class="num">{{ stats['waiting_count'] or 0 }}</span><span>Waiting for admin</span></div>
+		<div class="stat"><span class="num">{{ stats['swapped_count'] or 0 }}</span><span>Swaps done</span></div>
+	</div>
+	<div class="cta">
+		{% if current_user %}
+			<a class="button" href="{{ url_for('admin_panel' if current_user.role == 'admin' else 'dashboard') }}">Go to {{ 'admin panel' if current_user.role == 'admin' else 'dashboard' }}</a>
+		{% else %}
+			<a class="button" href="{{ url_for('register') }}">Create account</a>
+			<a class="button secondary" href="{{ url_for('login') }}">Log in</a>
+		{% endif %}
+	</div>
+</section>
+{% endblock %}

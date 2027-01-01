@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+	<h2>Swaps waiting for approval</h2>
+	{% if pending %}
+	<div class="scroll"><table class="table">
+		<thead><tr><th>Student A</th><th>Student B</th><th>Decision</th></tr></thead>
+		<tbody>
+		{% for r in pending %}
+			<tr>
+				<td>{{ r.requester_name }}<br /><small>{{ r.requester_email }}</small><br />Now in {{ r.requester_room|room }}</td>
+				<td>{{ r.target_name }}<br /><small>{{ r.target_email }}</small><br />Now in {{ r.target_room|room }}</td>
+				<td>
+					<form method="post" action="{{ url_for('admin_decide', rid=r.id) }}" class="stack">
+						{% include '_csrf.html' %}
+						<input name="note" maxlength="255" placeholder="Note (optional)" />
+						<div class="cta">
+							<button name="action" value="approve" class="button small">Approve swap</button>
+							<button name="action" value="reject" class="button small secondary">Reject</button>
+						</div>
+					</form>
+				</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table></div>
+	{% else %}<p>Nothing is waiting for approval.</p>{% endif %}
+</section>
+
+<section class="card gap">
+	<h2>Recent decisions</h2>
+	{% if history %}
+	<div class="scroll"><table class="table">
+		<thead><tr><th>Students</th><th>Result</th><th>Note</th></tr></thead>
+		<tbody>
+		{% for r in history %}
+			<tr><td>{{ r.requester_name }} &harr; {{ r.target_name }}</td>
+				<td><span class="badge {{ r.status }}">{{ status_labels[r.status] }}</span></td>
+				<td>{{ r.admin_note or '' }}</td></tr>
+		{% endfor %}
+		</tbody>
+	</table></div>
+	{% else %}<p>No decisions yet.</p>{% endif %}
+</section>
+{% endblock %}
