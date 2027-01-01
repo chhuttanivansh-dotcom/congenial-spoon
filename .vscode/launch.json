@@ -8,15 +8,10 @@
             "program": "${workspaceFolder}/app.py",
             "console": "integratedTerminal",
             "justMyCode": true,
+            "envFile": "${workspaceFolder}/.env",
             "env": {
                 "FLASK_APP": "app.py",
                 "FLASK_DEBUG": "1",
-                "DB_HOST": "127.0.0.1",
-                "DB_PORT": "3306",
-                "DB_USER": "root",
-                "DB_PASSWORD": "#Chhuttani321",
-                "DB_NAME": "ghs_room_exchange",
-                "SECRET_KEY": "ghs-room-exchange-2025-xk29fj3ndl",
                 "SESSION_COOKIE_SECURE": "0",
                 "APP_ENV": "development",
                 "OTP_MODE": "demo"
