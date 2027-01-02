@@ -6,5 +6,6 @@ backups/
 git-installer.exe
 cloudflared.exe
 ngrok-bin/
-grok.zip
+ngrok.zip
+ghs_room_exchange_for_ai.zip
 *.log
